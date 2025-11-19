@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Editable Receipt Generator (No Tax)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: #f5f7fa;
+      padding: 40px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .receipt-container {
+      background: #fff;
+      border-radius: 12px;
+      padding: 30px 40px;
+      max-width: 750px;
+      width: 100%;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #f0f0f0;
+      padding-bottom: 20px;
+    }
+
+    .header img {
+      width: 80px;
+      height: auto;
+    }
+
+    .header h2 {
+      color: #333;
+      font-weight: 600;
+    }
+
+    .addresses {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 25px;
+    }
+
+    .address-block {
+      width: 48%;
+    }
+
+    .address-block h4 {
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    .address-block textarea, .address-block input {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #ddd;
+      padding: 6px;
+      font-size: 14px;
+      color: #444;
+      resize: none;
+      outline: none;
+      background: #fafafa;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 30px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 10px;
+    }
+
+    th {
+      background: #f1f3f6;
+      color: #333;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    td {
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+    }
+
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 6px;
+      border: none;
+      background: #fafafa;
+      border-radius: 6px;
+      outline: none;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    input[type="number"] {
+      text-align: right;
+    }
+
+    .total {
+      text-align: right;
+      font-size: 16px;
+      color: #111;
+      margin-top: 15px;
+      font-weight: 600;
+    }
+
+    .btn-container {
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    button {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      margin: 6px;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(118, 75, 162, 0.3);
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 13px;
+      color: #999;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="receipt-container" id="receipt">
+    <div class="header">
+      <img src="Gemini_Generated_Image_b5l4y2b5l4y2b5l4.png" alt="Company Logo">
+      <h2>Payment Receipt</h2>
+    </div>
+
+    <div class="addresses">
+      <div class="address-block">
+        <h4>From:</h4>
+        <input type="text" id="fromName" placeholder="Company Name">
+        <textarea id="fromAddress" rows="3" placeholder="Address"></textarea>
+      </div>
+
+      <div class="address-block">
+        <h4>To:</h4>
+        <input type="text" id="toName" placeholder="Customer Name">
+        <textarea id="toAddress" rows="3" placeholder="Address"></textarea>
+      </div>
+    </div>
+
+    <table id="itemTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Item Description</th>
+          <th>Qty</th>
+          <th>Unit Price (RM)</th>
+          <th>Amount (RM)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><input type="text" class="desc" placeholder="Enter item"></td>
+          <td><input type="number" class="qty" value="1" min="1"></td>
+          <td><input type="number" class="price" value="0.00" step="0.01"></td>
+          <td class="amount">0.00</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4" style="text-align:right;">Subtotal:</td>
+          <td id="subtotal">0.00</td>
+        </tr>
+        <tr>
+          <td colspan="4" style="text-align:right;">Total:</td>
+          <td id="total"><strong>0.00</strong></td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="btn-container">
+      <button onclick="addItem()">➕ Add Item</button>
+      <button onclick="generatePDF()">📄 Download PDF</button>
+    </div>
+
+    <div class="footer">
+      Thank you for your business!<br>
+      <small>For inquiries, contact support@arabiclearning.com</small>
+    </div>
+  </div>
+
+  <!-- jsPDF & html2pdf -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.min.js"></script>
+
+  <script>
+    // Add new item row
+    function addItem() {
+      const table = document.getElementById("itemTable").getElementsByTagName('tbody')[0];
+      const rowCount = table.rows.length + 1;
+      const newRow = table.insertRow();
+      newRow.innerHTML = `
+        <td>${rowCount}</td>
+        <td><input type="text" class="desc" placeholder="Enter item"></td>
+        <td><input type="number" class="qty" value="1" min="1"></td>
+        <td><input type="number" class="price" value="0.00" step="0.01"></td>
+        <td class="amount">0.00</td>
+      `;
+      attachEvents();
+    }
+
+    // Attach input listeners
+    function attachEvents() {
+      document.querySelectorAll('.qty, .price').forEach(el => {
+        el.addEventListener('input', calculateTotals);
+      });
+    }
+
+    // Calculate totals dynamically (no tax)
+    function calculateTotals() {
+      let subtotal = 0;
+      const rows = document.querySelectorAll('#itemTable tbody tr');
+
+      rows.forEach(row => {
+        const qty = parseFloat(row.querySelector('.qty').value) || 0;
+        const price = parseFloat(row.querySelector('.price').value) || 0;
+        const amount = qty * price;
+        row.querySelector('.amount').textContent = amount.toFixed(2);
+        subtotal += amount;
+      });
+
+      document.getElementById('subtotal').textContent = subtotal.toFixed(2);
+      document.getElementById('total').textContent = subtotal.toFixed(2);
+    }
+
+    // Generate PDF
+    function generatePDF() {
+      calculateTotals();
+      const element = document.getElementById('receipt');
+      const opt = {
+        margin: 0.5,
+        filename: 'receipt.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().set(opt).from(element).save();
+    }
+
+    // Initialize events
+    attachEvents();
+  </script>
+</body>
+</html>
